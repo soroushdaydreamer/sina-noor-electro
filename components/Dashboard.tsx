@@ -1,147 +1,185 @@
-import { Cloud, RefreshCw } from 'lucide-react'
-import { Card, CardContent } from './Card'
-import StatCard from './StatCard'
-import UserCard from './UserCard'
+"use client"
 
-export default function Dashboard() {
-  const stats = [
-    {
-      title: 'فروش امروز',
-      value: '0',
-      icon: 'TrendingUp',
-      bgColor: 'bg-green-50',
-      iconColor: 'text-green-500',
-    },
-    {
-      title: 'سود امروز',
-      value: '0',
-      icon: 'TrendingUp',
-      bgColor: 'bg-yellow-50',
-      iconColor: 'text-yellow-500',
-    },
-    {
-      title: 'فاکتورهای امروز',
-      value: '0',
-      icon: 'FileText',
-      bgColor: 'bg-orange-50',
-      iconColor: 'text-orange-500',
-    },
-    {
-      title: 'کالاهای کم موجود',
-      value: '6',
-      icon: 'AlertTriangle',
-      bgColor: 'bg-red-50',
-      iconColor: 'text-red-500',
-    },
-  ]
+import { useRouter } from "next/navigation"
+import {
+  TrendingUp,
+  FileText,
+  AlertTriangle,
+  Package,
+  Warehouse,
+  Wallet,
+  RefreshCw,
+  LogOut,
+  Cloud,
+  Calendar,
+  Clock,
+} from "lucide-react"
+import { authClient } from "@/lib/auth-client"
+import { useEffect, useState } from "react"
 
-  const summaryItems = [
-    {
-      label: 'تعداد کالاها',
-      value: '62',
-      icon: 'Package',
-      bgColor: 'bg-purple-50',
-      iconColor: 'text-purple-500',
-      suffix: 'ردیف کالا',
-    },
-    {
-      label: 'ارزش کل انبار',
-      value: '162,318,150',
-      icon: 'Building2',
-      bgColor: 'bg-blue-50',
-      iconColor: 'text-blue-500',
-      suffix: 'تومان',
-    },
-    {
-      label: 'موجودی صندوق',
-      value: '0',
-      icon: 'Wallet',
-      bgColor: 'bg-teal-50',
-      iconColor: 'text-teal-500',
-      suffix: 'تومان',
-    },
-  ]
+interface Props {
+  user: { name: string; email: string }
+  productCount: number
+  warehouseValue: number
+  lowStockCount: number
+  todaySales: number
+  todayInvoiceCount: number
+}
+
+function formatPrice(n: number) {
+  return new Intl.NumberFormat("fa-IR").format(n)
+}
+
+function usePersianDateTime() {
+  const [dateStr, setDateStr] = useState("")
+  const [timeStr, setTimeStr] = useState("")
+  useEffect(() => {
+    function tick() {
+      const now = new Date()
+      setDateStr(now.toLocaleDateString("fa-IR", { year: "numeric", month: "2-digit", day: "2-digit" }))
+      setTimeStr(now.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }))
+    }
+    tick()
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [])
+  return { dateStr, timeStr }
+}
+
+export default function Dashboard({ user, productCount, warehouseValue, lowStockCount, todaySales, todayInvoiceCount }: Props) {
+  const router = useRouter()
+  const { dateStr, timeStr } = usePersianDateTime()
+
+  async function handleSignOut() {
+    await authClient.signOut()
+    router.push("/sign-in")
+    router.refresh()
+  }
 
   return (
-    <div className="w-full max-w-2xl mx-auto px-4 py-6">
-      {/* User Card */}
-      <UserCard />
-
-      {/* Title */}
-      <h3 className="text-primary text-lg font-semibold mt-6 mb-4">آموزش در یک نگاه</h3>
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        {stats.map((stat, index) => (
-          <StatCard key={index} {...stat} />
-        ))}
+    <div className="flex flex-col gap-4 pb-4">
+      {/* Greeting card */}
+      <div className="bg-[#e8e0f4] rounded-2xl p-4 mx-4 mt-4">
+        <div className="flex items-start justify-between mb-1">
+          <Cloud className="w-5 h-5 text-[#7c5cbf] opacity-60" />
+          <p className="text-sm text-[#7c5cbf]">عصر بخیر، مدیر گرامی</p>
+        </div>
+        <div className="flex items-center justify-between mt-2">
+          <div className="flex items-center gap-2">
+            <button onClick={() => router.refresh()} className="p-1.5 rounded-lg hover:bg-white/40 transition" aria-label="بارگذاری مجدد">
+              <RefreshCw className="w-4 h-4 text-[#7c5cbf]" />
+            </button>
+            <button onClick={handleSignOut} className="p-1.5 rounded-lg hover:bg-white/40 transition" aria-label="خروج">
+              <LogOut className="w-4 h-4 text-[#7c5cbf]" />
+            </button>
+          </div>
+          <div className="text-right">
+            <p className="text-lg font-bold text-[#2d2626]">فروشگاه سینانور</p>
+            <p className="text-xs text-[#7c5cbf] mt-0.5">سیستم مدیریت هوشمند انبار و تراز مالی الکتریک</p>
+          </div>
+        </div>
+        <div className="border-t border-[#c9b8e8] my-3" />
+        <div className="flex items-center justify-between text-sm text-[#7c5cbf]">
+          <div className="flex items-center gap-1.5">
+            <Clock className="w-4 h-4" />
+            <span dir="ltr">{timeStr}</span>
+            <span className="text-xs opacity-70">:ساعت</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs opacity-70">:تاریخ</span>
+            <span>{dateStr}</span>
+            <Calendar className="w-4 h-4" />
+          </div>
+        </div>
       </div>
 
-      {/* Summary Title */}
-      <h3 className="text-primary text-lg font-semibold mt-8 mb-4">خلاصه وضعیت کسب‌وکار</h3>
+      {/* Section heading */}
+      <p className="text-base font-semibold text-[#d4a536] text-right px-4">امروز در یک نگاه</p>
 
-      {/* Summary Items */}
-      <div className="space-y-3">
-        {summaryItems.map((item, index) => (
-          <Card key={index} className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`p-3 rounded-lg ${item.bgColor}`}>
-                {item.icon === 'Package' && (
-                  <svg
-                    className={`w-6 h-6 ${item.iconColor}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M20 7l-8-4-8 4m16 0l-8 4m0 0L4 7m8 4v10l8-4v-10"
-                    />
-                  </svg>
-                )}
-                {item.icon === 'Building2' && (
-                  <svg
-                    className={`w-6 h-6 ${item.iconColor}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                    />
-                  </svg>
-                )}
-                {item.icon === 'Wallet' && (
-                  <svg
-                    className={`w-6 h-6 ${item.iconColor}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V5a3 3 0 00-3-3H6a3 3 0 00-3 3v11a3 3 0 003 3z"
-                    />
-                  </svg>
-                )}
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">{item.label}</p>
-                <p className="text-sm text-muted-foreground">{item.suffix}</p>
-              </div>
+      {/* Today stats */}
+      <div className="grid grid-cols-2 gap-3 px-4">
+        <div className="bg-[#f0fdf4] rounded-2xl p-4 flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <TrendingUp className="w-5 h-5 text-[#22c55e]" />
+            <p className="text-sm text-[#22c55e]">فروش امروز</p>
+          </div>
+          <p className="text-xl font-bold text-[#2d2626] text-right mt-1">{formatPrice(todaySales)}</p>
+          <p className="text-xs text-[#9a9390] text-right">تومان</p>
+        </div>
+        <div className="bg-[#fffbeb] rounded-2xl p-4 flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <TrendingUp className="w-5 h-5 text-[#d4a536]" />
+            <p className="text-sm text-[#d4a536]">سود امروز</p>
+          </div>
+          <p className="text-xl font-bold text-[#2d2626] text-right mt-1">0</p>
+          <p className="text-xs text-[#9a9390] text-right">تومان</p>
+        </div>
+        <div className="bg-[#fff7ed] rounded-2xl p-4 flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <FileText className="w-5 h-5 text-[#f97316]" />
+            <p className="text-sm text-[#f97316]">فاکتورهای امروز</p>
+          </div>
+          <p className="text-xl font-bold text-[#2d2626] text-right mt-1">{todayInvoiceCount}</p>
+          <p className="text-xs text-[#9a9390] text-right">فاکتور</p>
+        </div>
+        <div className="bg-[#fef2f2] rounded-2xl p-4 flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <AlertTriangle className="w-5 h-5 text-[#ef4444]" />
+            <p className="text-sm text-[#ef4444]">کالاهای کم موجود</p>
+          </div>
+          <p className="text-xl font-bold text-[#ef4444] text-right mt-1">{lowStockCount}</p>
+          <p className="text-xs text-[#9a9390] text-right">کالا</p>
+        </div>
+      </div>
+
+      {/* Business summary */}
+      <p className="text-sm font-semibold text-[#2d2626] text-right px-4 mt-1">خلاصه وضعیت کسب‌وکار</p>
+      <div className="flex flex-col gap-2 px-4">
+        <button
+          onClick={() => router.push("/warehouse")}
+          className="bg-white rounded-2xl px-4 py-3 flex items-center justify-between w-full hover:bg-[#fafaf9] transition"
+        >
+          <div className="flex items-center gap-2 text-[#d4a536]">
+            <span className="text-sm font-bold">{productCount} ردیف کالا</span>
+            <span className="text-base">←</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <p className="text-sm text-[#2d2626]">تعداد کالاها</p>
+            <div className="w-9 h-9 rounded-xl bg-[#ede9fe] flex items-center justify-center">
+              <Package className="w-4 h-4 text-[#7c5cbf]" />
             </div>
-            <div className="text-right">
-              <p className="text-primary font-semibold">{item.value}</p>
+          </div>
+        </button>
+        <button
+          onClick={() => router.push("/warehouse")}
+          className="bg-white rounded-2xl px-4 py-3 flex items-center justify-between w-full hover:bg-[#fafaf9] transition"
+        >
+          <div className="flex items-center gap-2 text-[#d4a536]">
+            <span className="text-sm font-bold">{formatPrice(warehouseValue)} تومان</span>
+            <span className="text-base">←</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <p className="text-sm text-[#2d2626]">ارزش کل انبار</p>
+            <div className="w-9 h-9 rounded-xl bg-[#dbeafe] flex items-center justify-center">
+              <Warehouse className="w-4 h-4 text-[#3b82f6]" />
             </div>
-          </Card>
-        ))}
+          </div>
+        </button>
+        <button
+          onClick={() => router.push("/invoices")}
+          className="bg-white rounded-2xl px-4 py-3 flex items-center justify-between w-full hover:bg-[#fafaf9] transition"
+        >
+          <div className="flex items-center gap-2 text-[#d4a536]">
+            <span className="text-sm font-bold">0 تومان</span>
+            <span className="text-base">←</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <p className="text-sm text-[#2d2626]">موجودی صندوق</p>
+            <div className="w-9 h-9 rounded-xl bg-[#dcfce7] flex items-center justify-center">
+              <Wallet className="w-4 h-4 text-[#22c55e]" />
+            </div>
+          </div>
+        </button>
       </div>
     </div>
   )
