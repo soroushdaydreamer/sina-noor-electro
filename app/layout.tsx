@@ -13,28 +13,29 @@ export const metadata: Metadata = {
   title: 'سینانور الکترو',
   description: 'سیستم مدیریت انبار و فروشگاه الکتریکی',
   generator: 'v0.app',
+  manifest: '/manifest.json',
+  applicationName: 'سینانور الکترو',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'سینانور الکترو',
+  },
   icons: {
     icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
-    apple: '/apple-icon.png',
+    shortcut: '/icon.png',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 }
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: '#d4a536',
+  themeColor: '#ffffff',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
 }
 
 export default function RootLayout({
